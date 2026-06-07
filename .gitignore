@@ -1,0 +1,94 @@
+# ============================================================
+#  .gitignore — TOOTH Sistem Pakar Penyakit Gigi dan Mulut
+# ============================================================
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual Environment ──────────────────────────────────────
+venv/
+env/
+.venv/
+.env/
+ENV/
+
+# ── Flask / Runtime ──────────────────────────────────────────
+instance/
+.flask_session/
+flask_session/
+
+# ── Environment Variables (RAHASIA — jangan di-commit!) ──────
+.env
+.env.local
+.env.production
+*.env
+
+# ── Database Lokal ───────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── IDE & Editor ─────────────────────────────────────────────
+# VSCode
+.vscode/
+*.code-workspace
+
+# PyCharm / JetBrains
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# ── OS Specific ──────────────────────────────────────────────
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+.directory
+
+# ── Logs & Debug ─────────────────────────────────────────────
+*.log
+logs/
+*.trace
+
+# ── Static Files Build ───────────────────────────────────────
+# Hanya ignore jika ada proses build (saat ini tidak ada)
+# /app/static/dist/
+
+# ── File Besar (sudah ada di app/static/asset/) ─────────────
+# asset/Video.mp4 ditangani lewat Git LFS jika diperlukan
+
+# ── Dokumen Sementara ────────────────────────────────────────
+*.tmp
+*.bak
+*.orig
+*.rej
