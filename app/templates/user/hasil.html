@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOOTH — Hasil Diagnosis</title>
+    <meta name="description" content="Hasil diagnosis penyakit gigi dan mulut beserta perhitungan Certainty Factor secara transparan." />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}" />
+    <style>
+      body { background: #f0f4f8; font-family: 'Segoe UI', sans-serif; }
+      .hasil-wrapper { max-width:960px;margin:100px auto 60px;padding:0 20px; }
+      .hasil-hero { background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);border-radius:20px;padding:36px 40px;color:white;margin-bottom:28px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2); }
+      .hasil-hero h1 { font-size:1.7em;margin-bottom:8px; }
+      .hasil-hero p  { opacity:.8;font-size:.9em; }
+      .hasil-meta    { margin-top:14px;opacity:.65;font-size:.82em; }
+      .section-card  { background:white;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin-bottom:24px;overflow:hidden; }
+      .section-title { background:linear-gradient(90deg,#1a1a2e,#0f3460);color:white;padding:14px 24px;font-size:1em;font-weight:700;display:flex;align-items:center;gap:10px; }
+      .section-body  { padding:20px 24px; }
+      .penyakit-result-card { display:flex;align-items:center;gap:20px;padding:16px 20px;border-radius:12px;border:2px solid;margin-bottom:12px;transition:transform .2s; }
+      .penyakit-result-card:hover { transform:translateX(4px); }
+      .penyakit-rank { width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1em;flex-shrink:0;color:white; }
+      .penyakit-info { flex:1; }
+      .penyakit-info h3 { font-size:1em;font-weight:700;margin:0 0 4px; }
+      .penyakit-info .kode-badge { font-size:.78em;background:#eee;padding:2px 8px;border-radius:10px;font-family:monospace;font-weight:600; }
+      .cf-bar-container { display:flex;align-items:center;gap:12px;margin-top:8px; }
+      .cf-bar-bg { flex:1;height:8px;background:#eee;border-radius:10px;overflow:hidden; }
+      .cf-bar-fill { height:100%;border-radius:10px;transition:width 1s ease; }
+      .cf-persen { font-size:1.3em;font-weight:800; }
+      .label-badge { display:inline-block;padding:3px 12px;border-radius:20px;font-size:.78em;font-weight:700;color:white;margin-top:4px; }
+      .no-result { text-align:center;padding:40px 20px;color:#888; }
+      .no-result .icon { font-size:3em;margin-bottom:12px; }
+      .data-table { width:100%;border-collapse:collapse;font-size:.88em; }
+      .data-table th { background:#f5f7ff;color:#3949ab;padding:10px 14px;text-align:left;font-weight:700;border-bottom:2px solid #e8eaf6; }
+      .data-table td { padding:10px 14px;border-bottom:1px solid #f0f0f5;vertical-align:middle; }
+      .data-table tr:last-child td { border-bottom:none; }
+      .data-table tr:hover td { background:#fafbff; }
+      .badge-kode-gejala { background:#e8eaf6;color:#3949ab;padding:2px 9px;border-radius:10px;font-family:monospace;font-size:.9em;font-weight:700; }
+      .badge-cf-user { font-weight:800;font-size:1em;color:#1565c0; }
+      /* Perhitungan manual */
+      .calc-block { border:2px solid #e8eaf6;border-radius:14px;margin-bottom:24px;overflow:hidden; }
+      .calc-block-header { background:linear-gradient(90deg,#3949ab,#1a237e);color:white;padding:14px 20px;display:flex;align-items:center;gap:10px; }
+      .calc-block-body { padding:20px; }
+      .step-label { font-weight:700;color:#3949ab;font-size:.95em;margin-bottom:12px;padding-bottom:6px;border-bottom:2px dashed #e8eaf6;display:flex;align-items:center;gap:8px; }
+      .calc-table { width:100%;border-collapse:collapse;font-size:.85em;margin-bottom:20px; }
+      .calc-table th { background:#e8eaf6;color:#1a237e;padding:9px 12px;text-align:center;font-weight:700;border:1px solid #d0d5f0; }
+      .calc-table td { padding:9px 12px;text-align:center;border:1px solid #e8eaf6;vertical-align:middle; }
+      .calc-table td.gejala-col { text-align:left; }
+      .calc-table tr:nth-child(even) td { background:#f8f9ff; }
+      .formula-inline { font-family:'Courier New',monospace;font-size:.9em;color:#c0392b;font-weight:600; }
+      .cf-hasil-val { font-weight:800;color:#27ae60;font-size:1.05em; }
+      .iterasi-box { background:#f8f9ff;border-left:4px solid #3949ab;border-radius:8px;padding:14px 18px;margin-bottom:10px;font-size:.87em; }
+      .iterasi-box .iter-title { font-weight:700;color:#3949ab;margin-bottom:8px;font-size:.9em; }
+      .iter-formula { font-family:'Courier New',monospace;color:#555;line-height:1.9;font-size:.9em; }
+      .iter-result { font-weight:800;color:#27ae60;font-size:1.05em;margin-top:6px; }
+      .single-gejala-note { background:#e8f5e9;border-radius:10px;padding:12px 16px;font-size:.87em;color:#2e7d32;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:14px; }
+      .cf-final-box { border-radius:12px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-top:16px;border:2px solid; }
+      .cf-final-box .label-kiri { font-weight:700;font-size:.95em; }
+      .cf-final-box .label-kiri small { font-weight:400;font-size:.8em;display:block;opacity:.7; }
+      .cf-final-box .nilai-kanan { text-align:right; }
+      .cf-final-box .nilai-persen { font-size:2em;font-weight:900; }
+      .cf-final-box .nilai-label { font-size:.85em;font-weight:700; }
+      /* Deskripsi */
+      .penyakit-detail-card { border-radius:12px;overflow:hidden;border:1.5px solid #e0e0e0;margin-bottom:16px; }
+      .penyakit-detail-header { padding:14px 20px;font-weight:700;font-size:.95em;display:flex;align-items:center;gap:10px;color:white; }
+      .penyakit-detail-body { padding:20px; }
+      .penyakit-detail-body p { color:#444;font-size:.9em;line-height:1.7; }
+      .saran-box-hasil { background:#f0fdf4;border-radius:10px;padding:16px;border-left:4px solid #27ae60;margin-top:14px; }
+      .saran-box-hasil h5 { color:#155724;margin:0 0 8px;font-size:.9em; }
+      .saran-box-hasil p  { color:#155724;font-size:.88em;margin:0; }
+      /* Aksi */
+      .aksi-bar { display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px;padding-bottom:40px; }
+      .btn-aksi { padding:14px 30px;border-radius:30px;font-size:.95em;font-weight:700;cursor:pointer;border:none;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s; }
+      .btn-ulang { background:linear-gradient(135deg,#3949ab,#1a237e);color:white;box-shadow:0 4px 15px rgba(57,73,171,.4); }
+      .btn-ulang:hover { transform:translateY(-2px);box-shadow:0 8px 25px rgba(57,73,171,.5); }
+      .btn-riwayat { background:white;color:#3949ab;border:2px solid #3949ab; }
+      .btn-riwayat:hover { background:#e8eaf6;transform:translateY(-2px); }
+      .flash-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px;}
+      .flash-msg{padding:12px 20px;border-radius:10px;font-size:.9em;font-weight:600;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.15);animation:slideIn .3s ease;}
+      .flash-msg.danger{background:#e74c3c}
+      @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash-msg {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <nav class="user-nav" style="background:rgba(255,255,255,.97);box-shadow:0 2px 12px rgba(0,0,0,.08);position:fixed;">
+      <div class="user-logo">
+        <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="Logo TOOTH" style="width:130px;" />
+      </div>
+      <div class="menu">
+        <ul>
+          <li><a href="/user"       style="color:#333;text-shadow:none">🏠 Beranda</a></li>
+          <li><a href="/konsultasi" style="color:#333;text-shadow:none">🔄 Konsultasi Ulang</a></li>
+          <li><a href="/logout" class="tombol-logout">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="hasil-wrapper">
+
+      <!-- HERO -->
+      <div class="hasil-hero">
+        <h1>🦷 Hasil Diagnosis</h1>
+        <p>Berdasarkan gejala yang Anda pilih dan perhitungan metode <b>Certainty Factor (CF)</b></p>
+        <div class="hasil-meta">
+          Konsultasi oleh: <b>{{ session.nama }}</b> &nbsp;|&nbsp;
+          {{ riwayat.tanggal | format_tanggal }}
+        </div>
+      </div>
+
+      <!-- BAGIAN A: Ringkasan -->
+      <div class="section-card">
+        <div class="section-title">📊 Ringkasan Hasil Diagnosis</div>
+        <div class="section-body">
+          {% if ada_hasil %}
+            {% for h in hasil_list %}
+            <div class="penyakit-result-card" style="border-color:{{ h.warna }};background:{{ h.warna }}18;">
+              <div class="penyakit-rank" style="background:{{ h.warna }};">{{ loop.index }}</div>
+              <div class="penyakit-info">
+                <h3>{{ h.nama_penyakit }}</h3>
+                <span class="kode-badge">{{ h.kode_penyakit }}</span>
+                <span class="label-badge" style="background:{{ h.warna }};margin-left:8px;">{{ h.label }}</span>
+                <div class="cf-bar-container">
+                  <div class="cf-bar-bg"><div class="cf-bar-fill" style="width:{{ h.persentase }}%;background:{{ h.warna }};"></div></div>
+                  <span class="cf-persen" style="color:{{ h.warna }};">{{ h.persentase }}%</span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+            <p style="font-size:.82em;color:#888;margin-top:8px;">
+              * Hanya penyakit dengan CF ≥ 20% yang ditampilkan. Hasil ini merupakan diagnosis awal — konsultasi dokter tetap diperlukan.
+            </p>
+          {% else %}
+            <div class="no-result">
+              <div class="icon">⚠️</div>
+              <h3>Tidak ada penyakit yang terdeteksi</h3>
+              <p>Gejala yang dipilih tidak cukup spesifik. Disarankan untuk berkonsultasi langsung dengan dokter gigi.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- BAGIAN B: Gejala dipilih -->
+      <div class="section-card">
+        <div class="section-title">📋 Gejala yang Anda Pilih</div>
+        <div class="section-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:50px">No</th>
+                <th style="width:80px">Kode</th>
+                <th>Nama Gejala</th>
+                <th style="width:130px;text-align:center">CF User</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for g in gejala_dipilih %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><span class="badge-kode-gejala">{{ g.kode }}</span></td>
+                <td>{{ g.nama }}</td>
+                <td style="text-align:center">
+                  <span class="badge-cf-user">{{ g.cf_user }}</span>
+                  <div style="font-size:.75em;color:#888;margin-top:2px;">
+                    {% if g.cf_user == 0.2 %}Tidak Tahu
+                    {% elif g.cf_user == 0.4 %}Kurang Yakin
+                    {% elif g.cf_user == 0.6 %}Cukup Yakin
+                    {% elif g.cf_user == 0.8 %}Yakin
+                    {% elif g.cf_user == 1.0 %}Sangat Yakin
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BAGIAN C: Deskripsi & Saran -->
+      {% if ada_hasil %}
+      <div class="section-card">
+        <div class="section-title">💊 Deskripsi Penyakit &amp; Saran Penanganan</div>
+        <div class="section-body">
+          {% for h in hasil_list %}
+          <div class="penyakit-detail-card">
+            <div class="penyakit-detail-header" style="background:{{ h.warna }};">
+              🦷 {{ h.kode_penyakit }} — {{ h.nama_penyakit }}
+              <span style="margin-left:auto;font-size:.88em;opacity:.9;">CF = {{ h.cf_final }} ({{ h.persentase }}%)</span>
+            </div>
+            <div class="penyakit-detail-body">
+              <p><b>Deskripsi Klinis:</b><br />{{ h.deskripsi }}</p>
+              <div class="saran-box-hasil">
+                <h5>💊 Saran Penanganan</h5>
+                <p>{{ h.solusi }}</p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+
+      <!-- BAGIAN D: Perhitungan Manual (WAJIB) -->
+      <div class="section-card">
+        <div class="section-title">🧮 Perhitungan Manual Certainty Factor</div>
+        <div class="section-body" style="padding-bottom:8px;">
+          <p style="font-size:.88em;color:#555;margin-bottom:20px;">
+            <b>Formula 1:</b> CF(H,E)<sub>i</sub> = CF_Pakar<sub>i</sub> × CF_User<sub>i</sub>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <b>Formula 2 (iteratif):</b> CF<sub>combine</sub> = CF<sub>lama</sub> + CF<sub>baru</sub> × (1 − CF<sub>lama</sub>)
+          </p>
+
+          {% if not ada_hasil %}
+          <div class="no-result" style="padding:20px">
+            <p>Tidak ada penyakit yang mencapai threshold CF ≥ 0.20.</p>
+          </div>
+          {% endif %}
+
+          {% for h in hasil_list %}
+          <div class="calc-block">
+            <div class="calc-block-header">
+              <span style="font-size:1.3em;">🦷</span>
+              <div>
+                <div style="font-weight:700;">PERHITUNGAN: {{ h.kode_penyakit }} — {{ h.nama_penyakit }}</div>
+                <div style="opacity:.75;font-size:.82em;">{{ h.steps_gejala | length }} gejala relevan ditemukan</div>
+              </div>
+            </div>
+            <div class="calc-block-body">
+
+              <!-- Step 1 -->
+              <div class="step-label">
+                📌 Step 1 — Menghitung CF Kombinasi per Gejala
+                <small style="font-weight:400;color:#888;font-size:.85em;">(CF_Pakar × CF_User)</small>
+              </div>
+              <table class="calc-table">
+                <thead>
+                  <tr>
+                    <th style="width:40px">No</th><th>Kode</th><th style="text-align:left">Nama Gejala</th>
+                    <th>CF Pakar</th><th>CF User</th><th>Formula</th><th>CF Hasil</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for s in h.steps_gejala %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><span class="badge-kode-gejala">{{ s.kode_gejala }}</span></td>
+                    <td class="gejala-col" style="text-align:left">{{ s.nama_gejala }}</td>
+                    <td><b>{{ s.cf_pakar }}</b></td>
+                    <td><b>{{ s.cf_user }}</b></td>
+                    <td><span class="formula-inline">{{ s.cf_pakar }} × {{ s.cf_user }}</span></td>
+                    <td><span class="cf-hasil-val">{{ s.cf_hasil }}</span></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+
+              <!-- Step 2 -->
+              <div class="step-label">
+                🔄 Step 2 — Kombinasi CF Secara Iteratif
+              </div>
+              {% if h.steps_gejala | length == 1 %}
+              <div class="single-gejala-note">
+                ✅ Hanya 1 gejala relevan → CF Final = {{ h.steps_gejala[0].cf_hasil }}
+              </div>
+              {% else %}
+              <div class="iterasi-box" style="border-color:#9e9e9e;background:#fafafa;">
+                <div class="iter-title">📍 Nilai Awal</div>
+                <div class="iter-formula">CF<sub>combine</sub> = {{ h.steps_gejala[0].cf_hasil }}
+                  <span style="color:#888;">(dari gejala pertama: {{ h.steps_gejala[0].kode_gejala }})</span>
+                </div>
+              </div>
+              {% for it in h.steps_kombinasi %}
+              <div class="iterasi-box">
+                <div class="iter-title">🔄 Iterasi ke-{{ it.iterasi }} (gejala {{ h.steps_gejala[it.iterasi].kode_gejala }})</div>
+                <div class="iter-formula">
+                  CF<sub>lama</sub>  = {{ it.cf_lama }}<br />
+                  CF<sub>baru</sub>  = {{ it.cf_baru }}<br />
+                  CF<sub>combine</sub> = {{ it.cf_lama }} + {{ it.cf_baru }} × (1 − {{ it.cf_lama }})<br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= {{ it.cf_lama }} + {{ it.cf_baru }} × {{ (1 - it.cf_lama) | round(4) }}<br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= {{ it.cf_lama }} + {{ it.hasil_kali }}<br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <b>{{ it.cf_combine }}</b>
+                </div>
+                {% if loop.last %}
+                <div class="iter-result">✅ CF Combine = {{ it.cf_combine }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+              {% endif %}
+
+              <!-- CF Final Box -->
+              <div class="cf-final-box" style="border-color:{{ h.warna }};background:{{ h.warna }}12;color:{{ h.warna }};">
+                <div class="label-kiri">
+                  CF Final {{ h.kode_penyakit }} — {{ h.nama_penyakit }}
+                  <small style="color:#555;">Persentase Keyakinan Diagnosis</small>
+                </div>
+                <div class="nilai-kanan">
+                  <div class="nilai-persen">{{ h.persentase }}%</div>
+                  <div class="nilai-label" style="background:{{ h.warna }};color:white;padding:3px 12px;border-radius:12px;display:inline-block;">
+                    {{ h.label }}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="aksi-bar">
+        <a href="/konsultasi" class="btn-aksi btn-ulang">🔄 Konsultasi Ulang</a>
+        <a href="/riwayat"    class="btn-aksi btn-riwayat">📁 Lihat Riwayat Saya</a>
+        <a href="/user"       class="btn-aksi btn-riwayat">🏠 Kembali ke Beranda</a>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener('load', () => {
+        document.querySelectorAll('.cf-bar-fill').forEach(bar => {
+          const w = bar.style.width; bar.style.width = '0%';
+          setTimeout(() => { bar.style.width = w; }, 300);
+        });
+      });
+      setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(el => {
+          el.style.transition = 'opacity .5s'; el.style.opacity = '0';
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+    </script>
+  </body>
+</html>

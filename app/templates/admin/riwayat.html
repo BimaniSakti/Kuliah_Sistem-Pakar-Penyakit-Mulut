@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin TOOTH — Riwayat Konsultasi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+    <style>
+      .flash-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px;}
+      .flash-msg{padding:12px 20px;border-radius:10px;font-size:.9em;font-weight:600;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.15);animation:slideIn .3s ease;}
+      .flash-msg.success{background:#27ae60}.flash-msg.danger{background:#e74c3c}
+      @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+      .filter-bar{display:flex;align-items:center;gap:12px;background:white;padding:14px 20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.04);margin-bottom:24px;flex-wrap:wrap;}
+      .filter-bar label{font-weight:700;font-size:.88em;color:#555;white-space:nowrap;}
+      .filter-bar select,.filter-bar input,.filter-bar button{padding:8px 14px;border-radius:8px;font-size:.88em;border:1.5px solid #ddd;cursor:pointer;outline:none;}
+      .filter-bar button{background:#5856d6;color:white;border:none;font-weight:700;}
+
+      .diagnosis-badge{display:inline-block;padding:3px 12px;border-radius:12px;background:#e8eaf6;color:#3949ab;font-weight:700;font-size:.85em;}
+
+      /* ── MODAL DETAIL ──────────────────────────────── */
+      .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+      .modal-bg.show{display:flex;}
+      .modal-box{background:white;border-radius:20px;padding:32px;width:640px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);}
+      @keyframes modalIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+      .modal-box h3{font-size:1.1em;color:#333;margin-bottom:20px;border-bottom:2px dashed #f0f0f0;padding-bottom:10px;}
+
+      .detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+      .detail-meta-item{background:#f9f9f9;border-radius:8px;padding:10px 14px;}
+      .detail-meta-item label{font-size:.78em;color:#888;font-weight:700;display:block;margin-bottom:4px;}
+      .detail-meta-item p{font-size:.9em;font-weight:600;color:#333;margin:0;word-break:break-all;}
+
+      .detail-section-title{font-weight:700;font-size:.9em;color:#555;margin:16px 0 8px;display:flex;align-items:center;gap:6px;}
+      .detail-table{width:100%;border-collapse:collapse;font-size:.85em;}
+      .detail-table th{background:#f5f7ff;color:#3949ab;padding:9px 12px;text-align:left;font-weight:700;border-bottom:2px solid #e8eaf6;}
+      .detail-table td{padding:9px 12px;border-bottom:1px solid #f0f0f5;vertical-align:middle;}
+      .detail-table tr:last-child td{border-bottom:none;}
+      .detail-table tr:hover td{background:#fafbff;}
+
+      .modal-close{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:12px 30px;border-radius:30px;font-weight:700;cursor:pointer;font-size:.9em;margin-top:20px;display:block;text-align:center;width:100%;transition:.2s;}
+      .modal-close:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(102,126,234,.4);}
+
+      .cf-bar-mini{display:inline-block;width:60px;height:6px;background:#eee;border-radius:4px;margin-right:8px;vertical-align:middle;overflow:hidden;}
+      .cf-bar-mini-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#c86b85,#8e2e4a);}
+
+      .empty-detail{text-align:center;color:#aaa;padding:20px;font-style:italic;}
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}<div class="flash-msg {{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="admin-container">
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="TOOTH" style="width:110px;margin-bottom:8px;" />
+          <h2>TOOTH</h2><p>ADMIN PANEL</p>
+        </div>
+        <ul class="sidebar-menu">
+          <li><a href="/admin/dashboard">🏠 Dashboard</a></li>
+          <li><a href="/admin/penyakit">🦷 Manajemen Penyakit</a></li>
+          <li><a href="/admin/gejala">🔍 Manajemen Gejala</a></li>
+          <li><a href="/admin/basis">⚙️ Basis Pengetahuan</a></li>
+          <li><a href="/admin/riwayat" class="active">📁 Riwayat Konsultasi</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <p style="font-size:.8em;color:#aaa;text-align:center;margin-bottom:10px;">Login sebagai <b style="color:#c86b85">{{ session.nama }}</b></p>
+          <a href="/logout" class="btn-logout">🚪 Logout</a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div class="admin-header">
+          <div class="header-title"><h1>📁 Riwayat Konsultasi Pasien</h1><p>Pantau seluruh riwayat diagnosa yang dilakukan pengguna.</p></div>
+          <div class="header-profile"><div class="avatar">👤</div><span>{{ session.nama }}</span></div>
+        </div>
+
+        <!-- FILTER -->
+        <form class="filter-bar" method="GET" action="/admin/riwayat">
+          <label>Filter Diagnosis:</label>
+          <select name="filter_penyakit">
+            <option value="">-- Semua --</option>
+            {% for p in penyakit_list %}
+            <option value="{{ p }}" {% if filter_penyakit == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+          <label>Tanggal:</label>
+          <input type="date" name="filter_tanggal" value="{{ filter_tanggal }}" />
+          <button type="submit">🔍 Filter</button>
+          {% if filter_penyakit or filter_tanggal %}
+          <a href="/admin/riwayat" style="padding:8px 14px;border-radius:8px;text-decoration:none;background:#f0f0f0;color:#555;font-weight:700;font-size:.88em;">✖ Reset</a>
+          {% endif %}
+          <span style="margin-left:auto;font-size:.85em;color:#888">Total: <b>{{ riwayat_list | length }}</b> data</span>
+        </form>
+
+        <div class="table-section">
+          <div class="table-header"><h2>Daftar Riwayat Konsultasi</h2></div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width:50px">No</th>
+                  <th>Nama Pasien</th>
+                  <th>Email</th>
+                  <th>Tanggal</th>
+                  <th>Diagnosis Utama</th>
+                  <th style="width:90px;text-align:center">Gejala</th>
+                  <th style="width:90px;text-align:center">Detail</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in riwayat_list %}
+                <tr>
+                  <td style="text-align:center;color:#aaa;font-weight:700">{{ loop.index }}</td>
+                  <td style="font-weight:600">{{ r.nama_user or '—' }}</td>
+                  <td style="font-size:.85em;color:#888">{{ r.email or '—' }}</td>
+                  <td style="font-size:.88em">{{ r.tanggal | format_tanggal }}</td>
+                  <td><span class="diagnosis-badge">{{ r.diagnosis }}</span></td>
+                  <td style="text-align:center;">
+                    {% set gejala_dict = r.gejala_input | fromjson %}
+                    <span style="font-weight:700;color:#5856d6;">{{ gejala_dict | length }}</span>
+                  </td>
+                  <td style="text-align:center;">
+                    {# Gunakan data-* attributes — aman dari JS injection #}
+                    <button class="btn-detail"
+                      data-id="{{ r.id_riwayat }}"
+                      data-nama="{{ r.nama_user | default('—') | e }}"
+                      data-email="{{ r.email | default('—') | e }}"
+                      data-tanggal="{{ r.tanggal | format_tanggal }}"
+                      data-diagnosis="{{ r.diagnosis | e }}"
+                      data-gejala="{{ r.gejala_input | default('{}') | e }}"
+                      data-hasil="{{ r.hasil_cf | default('{}') | e }}"
+                      onclick="bukaDetail(this)">
+                      👁️ Detail
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+                {% if not riwayat_list %}
+                <tr><td colspan="7" style="text-align:center;color:#aaa;padding:30px;">Belum ada riwayat konsultasi.</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL DETAIL -->
+    <div class="modal-bg" id="modalDetail">
+      <div class="modal-box">
+        <h3>📋 Detail Riwayat Konsultasi #<span id="detailId"></span></h3>
+
+        <div class="detail-meta">
+          <div class="detail-meta-item"><label>Nama Pasien</label><p id="detailNama"></p></div>
+          <div class="detail-meta-item"><label>Email</label><p id="detailEmail"></p></div>
+          <div class="detail-meta-item"><label>Tanggal Konsultasi</label><p id="detailTanggal"></p></div>
+          <div class="detail-meta-item"><label>Diagnosis Utama</label><p id="detailDiagnosis" style="color:#3949ab;font-weight:800;"></p></div>
+        </div>
+
+        <div class="detail-section-title">🔍 Gejala yang Dipilih &amp; Nilai CF User</div>
+        <table class="detail-table">
+          <thead><tr><th>Kode Gejala</th><th>CF User</th><th>Keterangan</th></tr></thead>
+          <tbody id="detailGejalaBody"></tbody>
+        </table>
+
+        <div class="detail-section-title">📊 Hasil CF per Penyakit</div>
+        <table class="detail-table">
+          <thead><tr><th>Kode Penyakit</th><th style="width:80px">CF Final</th><th>Persentase</th></tr></thead>
+          <tbody id="detailHasilBody"></tbody>
+        </table>
+
+        <button class="modal-close" onclick="tutupModal('modalDetail')">✖ Tutup Detail</button>
+      </div>
+    </div>
+
+    <script>
+      function bukaModal(id)  { document.getElementById(id).classList.add('show'); }
+      function tutupModal(id) { document.getElementById(id).classList.remove('show'); }
+
+      function bukaDetail(btn) {
+        const d = btn.dataset;
+
+        // Isi metadata
+        document.getElementById('detailId').textContent        = d.id;
+        document.getElementById('detailNama').textContent      = d.nama;
+        document.getElementById('detailEmail').textContent     = d.email;
+        document.getElementById('detailTanggal').textContent   = d.tanggal;
+        document.getElementById('detailDiagnosis').textContent = d.diagnosis;
+
+        // Parse JSON — browser otomatis decode HTML entities dari data-*
+        let gejalaObj = {};
+        let hasilObj  = {};
+        try { gejalaObj = JSON.parse(d.gejala || '{}'); } catch(e) { console.warn('gejala parse error', e); }
+        try { hasilObj  = JSON.parse(d.hasil  || '{}'); } catch(e) { console.warn('hasil parse error', e); }
+
+        // Label CF user
+        const cfLabel = { '0.2':'Tidak Tahu','0.4':'Kurang Yakin','0.6':'Cukup Yakin','0.8':'Yakin','1.0':'Sangat Yakin' };
+
+        // Render gejala
+        const gejalaBody = document.getElementById('detailGejalaBody');
+        const entries = Object.entries(gejalaObj);
+        gejalaBody.innerHTML = entries.length === 0
+          ? '<tr><td colspan="3" class="empty-detail">Tidak ada gejala tercatat.</td></tr>'
+          : entries.map(([k, v]) =>
+              `<tr>
+                <td><span style="background:#e8eaf6;color:#3949ab;padding:2px 8px;border-radius:8px;font-family:monospace;font-size:.9em;font-weight:700">${k}</span></td>
+                <td><b>${parseFloat(v).toFixed(1)}</b></td>
+                <td style="color:#777;font-size:.88em">${cfLabel[parseFloat(v).toFixed(1)] || '-'}</td>
+              </tr>`
+            ).join('');
+
+        // Render hasil CF
+        const hasilBody = document.getElementById('detailHasilBody');
+        const hasilEntries = Object.entries(hasilObj).sort((a,b) => b[1]-a[1]);
+        hasilBody.innerHTML = hasilEntries.length === 0
+          ? '<tr><td colspan="3" class="empty-detail">Tidak ada penyakit terdeteksi.</td></tr>'
+          : hasilEntries.map(([k, v]) => {
+              const pct = (v * 100).toFixed(2);
+              return `<tr>
+                <td><b>${k}</b></td>
+                <td><b style="color:#c86b85">${parseFloat(v).toFixed(4)}</b></td>
+                <td>
+                  <span class="cf-bar-mini"><span class="cf-bar-mini-fill" style="width:${pct}%"></span></span>
+                  <b>${pct}%</b>
+                </td>
+              </tr>`;
+            }).join('');
+
+        bukaModal('modalDetail');
+      }
+
+      document.querySelectorAll('.modal-bg').forEach(bg => {
+        bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('show'); });
+      });
+      setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(el => {
+          el.style.transition='opacity .5s'; el.style.opacity='0';
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+    </script>
+  </body>
+</html>

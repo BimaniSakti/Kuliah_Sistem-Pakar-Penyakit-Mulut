@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin TOOTH — Basis Pengetahuan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+    <style>
+      .flash-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px;}
+      .flash-msg{padding:12px 20px;border-radius:10px;font-size:.9em;font-weight:600;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.15);animation:slideIn .3s ease;}
+      .flash-msg.success{background:#27ae60}.flash-msg.danger{background:#e74c3c}
+      @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+      .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+      .modal-bg.show{display:flex;}
+      .modal-box{background:white;border-radius:20px;padding:32px;width:460px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);}
+      @keyframes modalIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+      .modal-box h3{font-size:1.1em;color:#333;margin-bottom:20px;border-bottom:2px dashed #f0f0f0;padding-bottom:10px;}
+      .form-group{margin-bottom:16px;}
+      .form-group label{display:block;font-size:.85em;font-weight:700;color:#555;margin-bottom:6px;}
+      .form-group input,.form-group select{width:100%;padding:10px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:.9em;outline:none;transition:border-color .2s;}
+      .form-group input:focus,.form-group select:focus{border-color:#c86b85;}
+      .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+      .btn-simpan{background:#c86b85;color:white;border:none;padding:10px 22px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.9em;}
+      .btn-simpan:hover{background:#a6556b;}
+      .btn-batal{background:#f0f0f0;color:#555;border:none;padding:10px 22px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.9em;}
+      .btn-batal:hover{background:#ddd;}
+      .cf-number{font-weight:900;font-size:1em;font-family:monospace;}
+      /* Custom delete modal */
+      .hapus-modal{text-align:center;padding:36px 32px;}
+      .hapus-icon-wrap{width:80px;height:80px;background:linear-gradient(135deg,#ff6b6b,#ee0979);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:36px;box-shadow:0 8px 25px rgba(238,9,121,.3);animation:iconBounce .5s cubic-bezier(.34,1.56,.64,1) both;}
+      @keyframes iconBounce{from{transform:scale(0)}to{transform:scale(1)}}
+      .hapus-modal h3{font-size:1.3em;color:#222;margin-bottom:10px;border:none;padding:0;}
+      .hapus-modal p{color:#666;font-size:.92em;margin-bottom:8px;}
+      .hapus-item-box{background:#fff5f5;border:2px dashed #ffb3b3;border-radius:10px;padding:12px 20px;margin:14px 0;font-weight:700;font-size:.95em;color:#c0392b;}
+      .hapus-warning{font-size:.82em;color:#e74c3c;font-weight:600;}
+      .hapus-footer{display:flex;gap:12px;justify-content:center;margin-top:24px;}
+      .btn-batal-hapus{background:#f0f0f0;color:#555;border:none;padding:12px 28px;border-radius:30px;font-weight:700;cursor:pointer;transition:.2s;}
+      .btn-batal-hapus:hover{background:#ddd;}
+      .btn-ya-hapus{background:linear-gradient(135deg,#ff6b6b,#ee0979);color:white;border:none;padding:12px 28px;border-radius:30px;font-weight:700;cursor:pointer;box-shadow:0 4px 15px rgba(238,9,121,.35);transition:.2s;}
+      .btn-ya-hapus:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(238,9,121,.5);}
+      .filter-bar{display:flex;align-items:center;gap:12px;background:white;padding:14px 20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.04);margin-bottom:24px;flex-wrap:wrap;}
+      .filter-bar label{font-weight:700;font-size:.88em;color:#555;white-space:nowrap;}
+      .filter-bar select,.filter-bar button{padding:8px 14px;border-radius:8px;font-size:.88em;border:1.5px solid #ddd;cursor:pointer;outline:none;}
+      .filter-bar select:focus{border-color:#c86b85;}
+      .filter-bar button{background:#5856d6;color:white;border:none;font-weight:700;}
+      .filter-bar .btn-reset{background:#f0f0f0;color:#555;font-weight:700;border:1.5px solid #ddd;}
+      .cf-number{font-weight:900;font-size:1em;font-family:monospace;}
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}<div class="flash-msg {{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="admin-container">
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="TOOTH" style="width:110px;margin-bottom:8px;" />
+          <h2>TOOTH</h2><p>ADMIN PANEL</p>
+        </div>
+        <ul class="sidebar-menu">
+          <li><a href="/admin/dashboard">🏠 Dashboard</a></li>
+          <li><a href="/admin/penyakit">🦷 Manajemen Penyakit</a></li>
+          <li><a href="/admin/gejala">🔍 Manajemen Gejala</a></li>
+          <li><a href="/admin/basis" class="active">⚙️ Basis Pengetahuan</a></li>
+          <li><a href="/admin/riwayat">📁 Riwayat Konsultasi</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <p style="font-size:.8em;color:#aaa;text-align:center;margin-bottom:10px;">Login sebagai <b style="color:#c86b85">{{ session.nama }}</b></p>
+          <a href="/logout" class="btn-logout">🚪 Logout</a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div class="admin-header">
+          <div class="header-title">
+            <h1>⚙️ Basis Pengetahuan CF</h1>
+            <p>Aturan IF-THEN dengan nilai Certainty Factor pakar.</p>
+          </div>
+          <div class="header-profile">
+            <div class="avatar">👤</div><span>{{ session.nama }}</span>
+          </div>
+        </div>
+
+        <!-- FILTER -->
+        <form class="filter-bar" method="GET" action="/admin/basis">
+          <label>Filter Penyakit:</label>
+          <select name="filter_penyakit">
+            <option value="">-- Semua Penyakit --</option>
+            {% for p in penyakit_list %}
+            <option value="{{ p.kode_penyakit }}" {% if filter_kode == p.kode_penyakit %}selected{% endif %}>
+              {{ p.kode_penyakit }} — {{ p.nama_penyakit }}
+            </option>
+            {% endfor %}
+          </select>
+          <button type="submit">🔍 Filter</button>
+          {% if filter_kode %}
+          <a href="/admin/basis" class="btn-reset" style="padding:8px 14px;border-radius:8px;text-decoration:none;background:#f0f0f0;color:#555;font-weight:700;font-size:.88em;">✖ Reset</a>
+          {% endif %}
+          <span style="margin-left:auto;font-size:.85em;color:#888;">Total: <b>{{ aturan_list | length }}</b> aturan</span>
+        </form>
+
+        <div class="table-section">
+          <div class="table-header">
+            <h2>Daftar Aturan Basis Pengetahuan</h2>
+            <button class="btn-tambah" onclick="bukaModal('modalTambah')">+ Tambah Aturan</button>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width:50px">No</th>
+                  <th style="width:90px">Kode Gejala</th>
+                  <th>Nama Gejala</th>
+                  <th style="width:100px">Kode Penyakit</th>
+                  <th>Nama Penyakit</th>
+                  <th style="width:110px;text-align:center">CF Pakar</th>
+                  <th style="width:130px;text-align:center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in aturan_list %}
+                <tr>
+                  <td style="text-align:center;color:#aaa;font-weight:700">{{ loop.index }}</td>
+                  <td><span class="badge-kode">{{ a.kode_gejala }}</span></td>
+                  <td style="font-size:.88em">{{ a.nama_gejala }}</td>
+                  <td style="text-align:center"><span class="badge-kode" style="background:#e8fff0;color:#27ae60;">{{ a.kode_penyakit }}</span></td>
+                  <td style="font-size:.88em">{{ a.nama_penyakit }}</td>
+                  <td style="text-align:center">
+                    <span class="badge-nilai mb-badge cf-number">{{ "%.2f" | format(a.nilai_cf_pakar) }}</span>
+                  </td>
+                  <td>
+                    <div class="aksi-btns">
+                      <button class="btn-edit"
+                        onclick="bukaEdit('{{ a.id_aturan }}','{{ a.kode_gejala }}','{{ a.nama_gejala | replace("'","\\'") }}','{{ a.kode_penyakit }}','{{ a.nilai_cf_pakar }}')">
+                        ✏️
+                      </button>
+                      <form method="POST" action="/admin/basis/hapus/{{ a.id_aturan }}"
+                            id="hapus_{{ a.id_aturan }}">
+                        <button type="button" class="btn-hapus"
+                          data-target="hapus_{{ a.id_aturan }}"
+                          data-nama="{{ a.kode_gejala }} → {{ a.kode_penyakit }} (CF {{ '%.2f' | format(a.nilai_cf_pakar) }})"
+                          onclick="konfirmasiHapus(this)">🗑</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL TAMBAH -->
+    <div class="modal-bg" id="modalTambah">
+      <div class="modal-box">
+        <h3>➕ Tambah Aturan Baru</h3>
+        <form method="POST" action="/admin/basis/tambah">
+          <div class="form-group">
+            <label>Gejala</label>
+            <select name="kode_gejala" required>
+              <option value="">-- Pilih Gejala --</option>
+              {% for g in gejala_list %}
+              <option value="{{ g.kode_gejala }}">{{ g.kode_gejala }} — {{ g.nama_gejala }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Penyakit</label>
+            <select name="kode_penyakit" required>
+              <option value="">-- Pilih Penyakit --</option>
+              {% for p in penyakit_list %}
+              <option value="{{ p.kode_penyakit }}">{{ p.kode_penyakit }} — {{ p.nama_penyakit }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nilai CF Pakar <small style="color:#888;">(0.0 — 1.0)</small></label>
+            <input type="number" name="nilai_cf_pakar" min="0" max="1" step="0.01" placeholder="0.80" required />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-batal" onclick="tutupModal('modalTambah')">Batal</button>
+            <button type="submit" class="btn-simpan">💾 Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS -->
+    <div class="modal-bg" id="modalHapus">
+      <div class="modal-box hapus-modal">
+        <div class="hapus-icon-wrap">🗑️</div>
+        <h3>Konfirmasi Penghapusan</h3>
+        <p>Anda akan menghapus aturan:</p>
+        <div class="hapus-item-box" id="hapusItemNama">—</div>
+        <p class="hapus-warning">⚠️ Tindakan ini <u>tidak dapat dibatalkan</u>!</p>
+        <div class="hapus-footer">
+          <button class="btn-batal-hapus" onclick="tutupModal('modalHapus')">✖ Batal</button>
+          <button class="btn-ya-hapus"    id="btnKonfirmasiHapus">🗑 Ya, Hapus!</button>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="modal-bg" id="modalEdit">
+      <div class="modal-box">
+        <h3>✏️ Edit Nilai CF Aturan</h3>
+        <form method="POST" action="/admin/basis/edit">
+          <input type="hidden" name="id_aturan" id="editIdAturan" />
+          <div class="form-group">
+            <label>Gejala</label>
+            <input type="text" id="editGejalaShow" readonly style="background:#f5f5f5;color:#888" />
+          </div>
+          <div class="form-group">
+            <label>Penyakit</label>
+            <input type="text" id="editPenyakitShow" readonly style="background:#f5f5f5;color:#888" />
+          </div>
+          <div class="form-group">
+            <label>Nilai CF Pakar <small style="color:#888;">(0.0 — 1.0)</small></label>
+            <input type="number" name="nilai_cf_pakar" id="editCF" min="0" max="1" step="0.01" required />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-batal" onclick="tutupModal('modalEdit')">Batal</button>
+            <button type="submit" class="btn-simpan">💾 Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let pendingDeleteFormId = null;
+      function bukaModal(id)  { document.getElementById(id).classList.add('show'); }
+      function tutupModal(id) { document.getElementById(id).classList.remove('show'); }
+      function konfirmasiHapus(btn) {
+        pendingDeleteFormId = btn.dataset.target;
+        document.getElementById('hapusItemNama').textContent = btn.dataset.nama;
+        bukaModal('modalHapus');
+      }
+      document.getElementById('btnKonfirmasiHapus').addEventListener('click', () => {
+        if (pendingDeleteFormId) document.getElementById(pendingDeleteFormId).submit();
+      });
+      function bukaEdit(id, kodeGejala, namaGejala, kodePenyakit, cf) {
+        document.getElementById('editIdAturan').value   = id;
+        document.getElementById('editGejalaShow').value  = kodeGejala + ' — ' + namaGejala;
+        document.getElementById('editPenyakitShow').value = kodePenyakit;
+        document.getElementById('editCF').value           = parseFloat(cf).toFixed(2);
+        bukaModal('modalEdit');
+      }
+      document.querySelectorAll('.modal-bg').forEach(bg => {
+        bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('show'); });
+      });
+      setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(el => {
+          el.style.transition='opacity .5s'; el.style.opacity='0';
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin TOOTH — Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+    <style>
+      .flash-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px;}
+      .flash-msg{padding:12px 20px;border-radius:10px;font-size:.9em;font-weight:600;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.15);animation:slideIn .3s ease;}
+      .flash-msg.success{background:#27ae60}.flash-msg.danger{background:#e74c3c}.flash-msg.warning{background:#f39c12}.flash-msg.info{background:#2980b9}
+      @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+      .chart-wrap { background:white;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,.03);padding:24px;margin-top:30px; }
+      .chart-title { font-size:1em;font-weight:700;color:#333;margin-bottom:18px;border-bottom:2px dashed #f0f0f0;padding-bottom:10px; }
+      .chart-bars { display:flex;flex-direction:column;gap:12px; }
+      .chart-row { display:flex;align-items:center;gap:14px; }
+      .chart-label { min-width:160px;font-size:.85em;color:#555;font-weight:600;text-align:right; }
+      .chart-bar-bg { flex:1;height:28px;background:#f0f0f0;border-radius:6px;overflow:hidden; }
+      .chart-bar-fill { height:100%;border-radius:6px;background:linear-gradient(90deg,#c86b85,#a6556b);transition:width 1s ease;display:flex;align-items:center;padding:0 10px; }
+      .chart-bar-fill span { font-size:.8em;font-weight:700;color:white; }
+      .chart-count { min-width:40px;text-align:right;font-weight:700;color:#333;font-size:.9em; }
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}<div class="flash-msg {{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="admin-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="TOOTH" style="width:110px;margin-bottom:8px;" />
+          <h2>TOOTH</h2>
+          <p>ADMIN PANEL</p>
+        </div>
+        <ul class="sidebar-menu">
+          <li><a href="/admin/dashboard" class="active">🏠 Dashboard</a></li>
+          <li><a href="/admin/penyakit">🦷 Manajemen Penyakit</a></li>
+          <li><a href="/admin/gejala">🔍 Manajemen Gejala</a></li>
+          <li><a href="/admin/basis">⚙️ Basis Pengetahuan</a></li>
+          <li><a href="/admin/riwayat">📁 Riwayat Konsultasi</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <p style="font-size:.8em;color:#aaa;text-align:center;margin-bottom:10px;">Login sebagai <b style="color:#c86b85">{{ session.nama }}</b></p>
+          <a href="/logout" class="btn-logout">🚪 Logout</a>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main-content">
+        <div class="admin-header">
+          <div class="header-title">
+            <h1>Dashboard Admin</h1>
+            <p>Selamat datang kembali, <b>{{ session.nama }}</b>! Berikut ringkasan sistem.</p>
+          </div>
+          <div class="header-profile">
+            <div class="avatar">👤</div>
+            <span>{{ session.email }}</span>
+          </div>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="dashboard-cards">
+          <div class="card">
+            <div class="card-icon">🦷</div>
+            <div class="card-info"><h3>Total Penyakit</h3><p>{{ total_penyakit }}</p></div>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔍</div>
+            <div class="card-info"><h3>Total Gejala</h3><p>{{ total_gejala }}</p></div>
+          </div>
+          <div class="card">
+            <div class="card-icon">⚙️</div>
+            <div class="card-info"><h3>Total Aturan CF</h3><p>{{ total_aturan }}</p></div>
+          </div>
+          <div class="card">
+            <div class="card-icon">📋</div>
+            <div class="card-info"><h3>Total Konsultasi</h3><p>{{ total_konsultasi }}</p></div>
+          </div>
+          <div class="card">
+            <div class="card-icon">👥</div>
+            <div class="card-info"><h3>Total User</h3><p>{{ total_user }}</p></div>
+          </div>
+        </div>
+
+        <!-- WELCOME BOX -->
+        <div class="dashboard-welcome">
+          <div class="welcome-box">
+            <h2>📊 Statistik Sistem Pakar TOOTH</h2>
+            <p>Sistem ini menggunakan metode <b>Certainty Factor (CF)</b> untuk mendiagnosis penyakit gigi dan mulut.
+               Basis pengetahuan terdiri dari <b>{{ total_aturan }} aturan</b> yang menghubungkan
+               <b>{{ total_gejala }} gejala</b> dengan <b>{{ total_penyakit }} penyakit</b>.</p>
+            {% if top_penyakit %}
+            <p style="margin-top:12px">🏆 Penyakit paling sering terdeteksi: <b style="color:#c86b85">{{ top_penyakit.diagnosis }}</b>
+               ({{ top_penyakit.jumlah }} kasus)</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- CHART -->
+        {% if chart_data %}
+        <div class="chart-wrap">
+          <div class="chart-title">📈 Distribusi Diagnosis — Top Penyakit Terdeteksi</div>
+          {% set max_j = chart_data[0].jumlah if chart_data else 1 %}
+          <div class="chart-bars">
+            {% for row in chart_data %}
+            <div class="chart-row">
+              <div class="chart-label">{{ row.diagnosis[:24] }}</div>
+              <div class="chart-bar-bg">
+                <div class="chart-bar-fill" style="width:{{ [(row.jumlah / max_j * 100), 3] | max }}%;">
+                  <span>{{ row.jumlah }} kasus</span>
+                </div>
+              </div>
+              <div class="chart-count">{{ row.jumlah }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </main>
+    </div>
+
+    <script>
+      setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(el => {
+          el.style.transition='opacity .5s'; el.style.opacity='0';
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+    </script>
+  </body>
+</html>

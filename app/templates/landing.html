@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOOTH — Sistem Pakar Diagnosis Penyakit Gigi & Mulut</title>
+    <meta name="description" content="TOOTH — Tracker Of Oral and Teeth Health. Sistem pakar untuk mendeteksi dini penyakit gigi dan mulut." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; font-family: 'Inter', Arial, sans-serif; }
+      body { background: #fff; color: #333; overflow-x: hidden; }
+
+      /* ── HERO (sama persis dengan beranda user) ── */
+      .hero {
+        position: relative;
+        height: 100vh;
+        min-height: 580px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .hero-video { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0; }
+      .hero-overlay { position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:1; }
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 20px;
+        max-width: 700px;
+        animation: heroIn 1s ease both;
+      }
+      @keyframes heroIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+      .hero-logo {
+        width: 220px;
+        margin-bottom: 8px;
+        filter: drop-shadow(0 4px 12px rgba(0,0,0,.5));
+      }
+      .hero-subtitle {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        font-style: italic;
+        margin-bottom: 20px;
+        background: linear-gradient(to right,#ff3b30,#ff9500,#ffcc00,#4cd964,#5ac8fa,#007aff,#5856d6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .hero-desc {
+        font-size: 20px;
+        color: rgba(255,255,255,.88);
+        font-weight: 300;
+        margin-bottom: 14px;
+        text-shadow: 1px 1px 6px rgba(0,0,0,.6);
+      }
+      .hero-tagline {
+        font-size: 15px;
+        color: rgba(255,255,255,.65);
+        margin-bottom: 44px;
+        font-style: italic;
+      }
+      .hero-btns { display:flex;gap:16px;justify-content:center;flex-wrap:wrap; }
+      .btn-masuk {
+        display:inline-flex;align-items:center;gap:8px;
+        background-color:#c86b85;color:white;
+        padding:15px 40px;border-radius:30px;
+        font-size:16px;font-weight:700;text-decoration:none;
+        letter-spacing:1px;
+        box-shadow:0 4px 15px rgba(200,107,133,.45);
+        transition:all .3s ease;
+      }
+      .btn-masuk:hover { background-color:#a6556b;transform:scale(1.05);color:white; }
+      .btn-daftar {
+        display:inline-flex;align-items:center;gap:8px;
+        background:rgba(255,255,255,.12);color:white;
+        padding:15px 40px;border-radius:30px;
+        font-size:16px;font-weight:700;text-decoration:none;
+        border:2px solid rgba(255,255,255,.4);letter-spacing:1px;
+        transition:all .3s ease;backdrop-filter:blur(4px);
+      }
+      .btn-daftar:hover { background:rgba(255,255,255,.25);transform:scale(1.05); }
+      .scroll-down { position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:2;color:rgba(255,255,255,.4);font-size:12px;letter-spacing:2px;text-decoration:none;text-align:center;animation:bounce 2s infinite; }
+      .scroll-down .arr { width:22px;height:22px;border-right:2px solid rgba(255,255,255,.4);border-bottom:2px solid rgba(255,255,255,.4);transform:rotate(45deg);margin:6px auto 0; }
+      @keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+      /* ── INFO SECTION (sama dengan user/home) ── */
+      .info-section {
+        background-color: #f9f9f9;
+        padding: 80px 10%;
+        color: #333;
+      }
+      .info-header { text-align:center;margin-bottom:50px; }
+      .info-header h2 { font-size:36px;color:#c86b85;margin-bottom:10px; }
+      .info-header p { font-size:16px;color:#666; }
+
+      .info-container { display:flex;gap:40px;justify-content:space-between; }
+      .info-card {
+        background:#fff;padding:40px;border-radius:15px;
+        box-shadow:0 10px 30px rgba(0,0,0,.05);flex:1;
+        transition:transform .3s ease;
+      }
+      .info-card:hover { transform:translateY(-10px); }
+      .icon-bulat { font-size:36px;background:#fcebf0;width:68px;height:68px;line-height:68px;text-align:center;border-radius:50%;margin-bottom:20px; }
+      .info-card h3 { font-size:20px;color:#333;margin-bottom:14px; }
+      .info-card p  { line-height:1.6;color:#555;font-size:15px; }
+
+      .step-list { list-style:none;padding:0;margin:0; }
+      .step-list li { display:flex;align-items:flex-start;margin-bottom:18px;gap:14px; }
+      .step-angka { background:#c86b85;color:white;width:34px;height:34px;display:flex;justify-content:center;align-items:center;border-radius:50%;font-weight:700;flex-shrink:0; }
+      .step-list div { color:#555;line-height:1.5;font-size:15px; }
+
+      /* ── PENYAKIT SECTION (sama) ── */
+      .penyakit-section {
+        background-color: #fae6ed;
+        padding: 80px 10%;
+        border-top: 2px dashed #f5c1d1;
+      }
+      .penyakit-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:40px; }
+      .penyakit-card { background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,.08);transition:transform .3s ease,box-shadow .3s ease;display:flex;flex-direction:column; }
+      .penyakit-card:hover { transform:translateY(-10px);box-shadow:0 15px 30px rgba(200,107,133,.25); }
+      .icon-penyakit { font-size:40px;text-align:center;padding:30px 20px 10px; }
+      .teks-penyakit { padding:20px 24px; }
+      .teks-penyakit h3 { font-size:18px;color:#c86b85;margin-bottom:8px;font-weight:800; }
+      .teks-penyakit p  { color:#555;font-size:14px;line-height:1.6; }
+
+      /* ── CTA ── */
+      .cta-section {
+        background: linear-gradient(135deg, #fcebf0, #fff5f8);
+        padding: 80px 10%;
+        text-align: center;
+        border-top: 2px dashed #f5c1d1;
+      }
+      .cta-section h2 { font-size:34px;color:#333;margin-bottom:12px; }
+      .cta-section p  { font-size:16px;color:#666;margin-bottom:36px; }
+
+      /* ── FADE-IN (sama dengan beranda) ── */
+      .fade-section { opacity:0;transform:translateY(40px);transition:opacity .75s ease,transform .75s ease; }
+      .fade-section.visible { opacity:1;transform:translateY(0); }
+      .fade-section .info-card,.fade-section .penyakit-card { opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease; }
+      .fade-section.visible .info-card,.fade-section.visible .penyakit-card { opacity:1;transform:translateY(0); }
+      .fade-section.visible .info-card:nth-child(1),.fade-section.visible .penyakit-card:nth-child(1){transition-delay:.05s}
+      .fade-section.visible .info-card:nth-child(2),.fade-section.visible .penyakit-card:nth-child(2){transition-delay:.15s}
+      .fade-section.visible .info-card:nth-child(3),.fade-section.visible .penyakit-card:nth-child(3){transition-delay:.25s}
+      .fade-section.visible .penyakit-card:nth-child(4){transition-delay:.30s}
+      .fade-section.visible .penyakit-card:nth-child(5){transition-delay:.35s}
+      .fade-section.visible .penyakit-card:nth-child(6){transition-delay:.40s}
+      .fade-header{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+      .fade-header.visible{opacity:1;transform:translateY(0);}
+
+      footer { text-align:center;padding:28px 20px;background:#f9f9f9;color:#aaa;font-size:13px;border-top:1px solid #f0f0f0; }
+      footer a { color:#c86b85;text-decoration:none; }
+
+      @media(max-width:900px){.penyakit-grid{grid-template-columns:repeat(2,1fr)}}
+      @media(max-width:768px){.info-container{flex-direction:column}}
+      @media(max-width:600px){.penyakit-grid{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+
+    <!-- HERO -->
+    <section class="hero">
+      <video autoplay muted loop playsinline class="hero-video">
+        <source src="{{ url_for('static', filename='asset/Video.mp4') }}" type="video/mp4" />
+      </video>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="Logo TOOTH" class="hero-logo" />
+        <p class="hero-subtitle">TRACKER OF ORAL AND TEETH HEALTH</p>
+        <p class="hero-desc">Deteksi Dini Penyakit Gigi dan Mulut Anda</p>
+        <p class="hero-tagline">Sistem Pakar berbasis <b>Certainty Factor</b> Transparan &amp; Akurat</p>
+        <div class="hero-btns">
+          <a href="/login"    class="btn-masuk">🦷 Masuk</a>
+          <a href="/register" class="btn-daftar">📋 Daftar Gratis</a>
+        </div>
+      </div>
+      <a href="#info" class="scroll-down"><span>SCROLL</span><div class="arr"></div></a>
+    </section>
+
+    <!-- INFO SECTION -->
+    <section id="info" class="info-section fade-section">
+      <div class="info-header fade-header">
+        <h2>ABOUT TOOTH</h2>
+        <p>Pahami bagaimana sistem kami bekerja untuk kesehatan gigi Anda 👌</p>
+      </div>
+      <div class="info-container">
+        <div class="info-card">
+          <div class="icon-bulat">🧠</div>
+          <h3>Apa itu Sistem Pakar?</h3>
+          <p>Program kecerdasan buatan yang meniru kemampuan analisis dokter gigi menggunakan metode <b>Certainty Factor (CF)</b>.</p>
+          <p style="margin-top:10px">Setiap diagnosis disertai perhitungan CF yang transparan dan bisa ditelusuri.</p>
+        </div>
+        <div class="info-card">
+          <div class="icon-bulat">📖</div>
+          <h3>Cara Penggunaan</h3>
+          <ul class="step-list">
+            <li><span class="step-angka">1</span><div><strong>Daftar &amp; Login</strong><br/>Buat akun gratis dan masuk ke sistem.</div></li>
+            <li><span class="step-angka">2</span><div><strong>Pilih Gejala</strong><br/>Pilih gejala yang Anda rasakan dan tingkat keyakinannya.</div></li>
+            <li><span class="step-angka">3</span><div><strong>Terima Hasil</strong><br/>Sistem menampilkan diagnosis beserta saran penanganan.</div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENYAKIT -->
+    <section id="penyakit" class="penyakit-section fade-section">
+      <div class="info-header fade-header">
+        <h2>Penyakit yang Dapat Dideteksi</h2>
+        <p>Sistem ini mendeteksi 6 penyakit gigi dan mulut dengan 43 gejala.</p>
+      </div>
+      <div class="penyakit-grid">
+        {% set penyakit_data = [
+          ('🦷','Karies Gigi','Kerusakan jaringan keras gigi akibat asam dari bakteri plak.'),
+          ('🪨','Kalkulus (Karang Gigi)','Endapan mineral keras pada permukaan gigi yang mengiritasi gusi.'),
+          ('🩸','Gingivitis','Peradangan pada gusi yang ditandai kemerahan dan mudah berdarah.'),
+          ('🎨','Perubahan Warna Gigi','Perubahan warna gigi menjadi kuning, cokelat, atau bercak putih.'),
+          ('🔴','Ulkus Mulut','Luka terbuka yang menyakitkan pada jaringan lunak mulut.'),
+          ('😶','Gigi Ompong / Tidak Tumbuh','Kondisi gigi yang gagal tumbuh atau sudah tanggal.')
+        ] %}
+        {% for icon, nama, desc in penyakit_data %}
+        <div class="penyakit-card">
+          <div class="icon-penyakit">{{ icon }}</div>
+          <div class="teks-penyakit">
+            <h3>{{ nama | upper }}</h3>
+            <p>{{ desc }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section fade-section">
+      <div class="fade-header">
+        <h2>Mulai Periksa Sekarang 🦷</h2>
+        <p>Gratis · Cepat · Transparan · Berbasis Ilmu Pengetahuan</p>
+        <div class="hero-btns">
+          <a href="/register" class="btn-masuk">📋 Daftar Sekarang</a>
+          <a href="/login"    class="btn-daftar" style="background:rgba(200,107,133,.1);border-color:#c86b85;color:#c86b85;">🦷 Sudah Punya Akun</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 TOOTH — Sistem Pakar Penyakit Gigi dan Mulut &nbsp;|&nbsp;
+         <a href="/login">Login</a> · <a href="/register">Daftar</a>
+      </p>
+    </footer>
+
+    <script>
+      // IntersectionObserver — threshold 0 + rootMargin agar tidak macet saat scroll cepat
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('.fade-section, .fade-header').forEach(el => {
+        // Langsung visible jika sudah di viewport saat load
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight) {
+          el.classList.add('visible');
+        } else {
+          observer.observe(el);
+        }
+      });
+    </script>
+  </body>
+</html>

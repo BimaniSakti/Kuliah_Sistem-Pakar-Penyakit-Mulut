@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOOTH — Daftar Akun Baru</title>
+    <meta name="description" content="Buat akun baru untuk menggunakan TOOTH — Sistem Pakar Diagnosis Penyakit Gigi." />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}" />
+    <style>
+      .flash-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px;}
+      .flash-msg{padding:12px 20px;border-radius:10px;font-size:.9em;font-weight:600;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.2);animation:slideIn .3s ease;}
+      .flash-msg.success{background:#27ae60}.flash-msg.danger{background:#e74c3c}.flash-msg.warning{background:#f39c12}
+      @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash-msg {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="layar-penuh">
+      <header class="login-header">
+        <div class="login-overlay"></div>
+        <video autoplay muted loop class="login-video">
+          <source src="{{ url_for('static', filename='asset/Video.mp4') }}" type="video/mp4" />
+        </video>
+        <div class="login-intro">
+          <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="Logo TOOTH" class="login-logo" style="width:220px;margin-bottom:5px;" />
+          <p class="login-subtitle">TRACKER OF ORAL AND TEETH HEALTH</p>
+          <form method="POST" action="/register" class="login-box">
+            <input type="text"     name="nama"       class="login-input" placeholder="Nama Lengkap"                required />
+            <input type="email"    name="email"      class="login-input" placeholder="Email"                        required />
+            <input type="password" name="password"   class="login-input" placeholder="Buat Password (min. 6 karakter)" required minlength="6" />
+            <input type="password" name="konfirmasi" class="login-input" placeholder="Konfirmasi Password"          required />
+            <button type="submit" class="login-btn" style="margin-top:10px;">DAFTAR SEKARANG</button>
+            <p class="login-link-text">
+              Sudah punya akun? <a href="/login" class="login-link">Login di sini</a>
+            </p>
+          </form>
+        </div>
+      </header>
+    </div>
+    <script>
+      setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(el => {
+          el.style.transition = 'opacity .5s'; el.style.opacity = '0';
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOOTH — Riwayat Konsultasi Saya</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}" />
+    <style>
+      body { background:#f0f4f8; }
+      .riwayat-wrapper { max-width:900px;margin:100px auto 60px;padding:0 20px; }
+      .riwayat-hero { background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);border-radius:20px;padding:36px 40px;color:white;margin-bottom:28px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2); }
+      .riwayat-hero h1 { font-size:1.7em;margin-bottom:8px; }
+      .section-card { background:white;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:hidden; }
+      .section-title { background:linear-gradient(90deg,#1a1a2e,#0f3460);color:white;padding:14px 24px;font-size:1em;font-weight:700; }
+      .section-body { padding:20px 24px; }
+      .data-table { width:100%;border-collapse:collapse;font-size:.88em; }
+      .data-table th { background:#f5f7ff;color:#3949ab;padding:10px 14px;text-align:left;font-weight:700;border-bottom:2px solid #e8eaf6; }
+      .data-table td { padding:10px 14px;border-bottom:1px solid #f0f0f5;vertical-align:middle; }
+      .data-table tr:last-child td { border-bottom:none; }
+      .data-table tr:hover td { background:#fafbff; }
+      .badge-diagnosis { display:inline-block;padding:3px 12px;border-radius:12px;background:#e8eaf6;color:#3949ab;font-weight:700;font-size:.85em; }
+      .btn-lihat { background:#3949ab;color:white;border:none;padding:6px 14px;border-radius:8px;font-size:.82em;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block; }
+      .empty-state { text-align:center;padding:50px 20px;color:#aaa; }
+      .empty-state .ico { font-size:3em;margin-bottom:12px; }
+      .back-btn { display:inline-flex;align-items:center;gap:8px;background:white;color:#3949ab;border:2px solid #3949ab;padding:10px 24px;border-radius:20px;font-weight:700;text-decoration:none;margin-top:20px;transition:all .2s; }
+      .back-btn:hover { background:#3949ab;color:white; }
+    </style>
+  </head>
+  <body>
+    <nav class="user-nav" style="background:rgba(255,255,255,.97);box-shadow:0 2px 12px rgba(0,0,0,.08);position:fixed;">
+      <div class="user-logo">
+        <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="Logo TOOTH" style="width:130px;" />
+      </div>
+      <div class="menu">
+        <ul>
+          <li><a href="/user"       style="color:#333;text-shadow:none">🏠 Beranda</a></li>
+          <li><a href="/konsultasi" style="color:#333;text-shadow:none">🦷 Konsultasi</a></li>
+          <li><a href="/logout" class="tombol-logout">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="riwayat-wrapper">
+      <div class="riwayat-hero">
+        <h1>📁 Riwayat Konsultasi Saya</h1>
+        <p>Semua hasil diagnosis yang pernah Anda lakukan</p>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">📋 Daftar Riwayat Konsultasi</div>
+        <div class="section-body">
+          {% if riwayat_list %}
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:50px">No</th>
+                <th>Tanggal</th>
+                <th>Diagnosis Utama</th>
+                <th style="width:100px;text-align:center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in riwayat_list %}
+              <tr>
+                <td style="color:#888;font-weight:700;">#{{ r.id_riwayat }}</td>
+                <td>{{ r.tanggal | format_tanggal }}</td>
+                <td><span class="badge-diagnosis">{{ r.diagnosis }}</span></td>
+                <td style="text-align:center;">
+                  <a href="/hasil/{{ r.id_riwayat }}" class="btn-lihat">👁️ Lihat</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="empty-state">
+            <div class="ico">📭</div>
+            <h3>Belum ada riwayat konsultasi</h3>
+            <p>Anda belum pernah melakukan konsultasi. Mulai sekarang!</p>
+            <a href="/konsultasi" class="back-btn" style="margin-top:16px;display:inline-flex;">🦷 Mulai Konsultasi</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <a href="/user" class="back-btn">← Kembali ke Beranda</a>
+      </div>
+    </div>
+  </body>
+</html>

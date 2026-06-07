@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOOTH — Form Konsultasi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}" />
+    <style>
+      html { scroll-behavior: smooth; }
+      body { background: #f0f4f8; }
+
+      .konsultasi-wrapper { max-width: 960px; margin: 90px auto 60px; padding: 0 20px; }
+
+      /* HERO HEADER */
+      .konsultasi-hero {
+        background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+        border-radius: 20px;
+        padding: 36px 40px;
+        color: white;
+        margin-bottom: 24px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0,0,0,.2);
+      }
+      .konsultasi-hero h1 { font-size: 1.7em; margin-bottom: 8px; }
+      .konsultasi-hero p  { opacity: .82; font-size: .92em; line-height: 1.6; }
+
+      .skala-box { display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px; }
+      .skala-item { background:rgba(255,255,255,.1);border-radius:20px;padding:5px 14px;font-size:.78em;font-weight:600;border:1px solid rgba(255,255,255,.2); }
+
+      /* SEARCH & PROGRESS BAR */
+      .search-bar-wrap {
+        background: white;
+        border-radius: 14px;
+        padding: 18px 24px;
+        box-shadow: 0 4px 20px rgba(0,0,0,.06);
+        margin-bottom: 20px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .search-input {
+        flex: 1;
+        padding: 12px 18px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 30px;
+        font-size: .95em;
+        outline: none;
+        transition: border-color .2s;
+        min-width: 200px;
+      }
+      .search-input:focus { border-color: #3949ab; }
+      .progress-info { font-size: .88em; color: #555; font-weight: 600; white-space: nowrap; }
+      .progress-info span { color: #3949ab; font-size: 1.15em; font-weight: 800; }
+
+      /* GEJALA GRID */
+      .gejala-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .gejala-card {
+        background: white;
+        border-radius: 14px;
+        padding: 16px 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        border: 1.5px solid #eee;
+        transition: border-color .2s, box-shadow .2s;
+      }
+      .gejala-card:hover { border-color: #c5cae9; box-shadow: 0 6px 20px rgba(57,73,171,.08); }
+      .gejala-card.aktif  { border-color: #3949ab; background: #f8f9ff; }
+      .gejala-card.tersembunyi { display: none; }
+
+      .gejala-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+      .badge-kode-gejala {
+        background: #e8eaf6;
+        color: #3949ab;
+        padding: 3px 10px;
+        border-radius: 10px;
+        font-size: .78em;
+        font-weight: 800;
+        font-family: monospace;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .nama-gejala { font-size: .92em; font-weight: 700; color: #2c3e50; line-height: 1.4; }
+      .ket-gejala  { font-size: .78em; color: #999; font-style: italic; margin-bottom: 10px; }
+
+      /* CF Options horizontal */
+      .cf-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .cf-option {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 12px;
+        border-radius: 20px;
+        border: 1.5px solid #e0e0e0;
+        cursor: pointer;
+        font-size: .78em;
+        font-weight: 600;
+        user-select: none;
+        transition: all .18s;
+        color: #888;
+      }
+      .cf-option input[type="radio"] { display: none; }
+      .cf-option:hover { border-color: #3949ab; color: #3949ab; }
+
+      .cf-option.selected-0  { background: #f5f5f5; border-color: #bbb; color: #777; }
+      .cf-option.selected-02 { background: #e3f2fd; border-color: #42a5f5; color: #1565c0; }
+      .cf-option.selected-04 { background: #e8f5e9; border-color: #66bb6a; color: #1b5e20; }
+      .cf-option.selected-06 { background: #fff9c4; border-color: #ffd54f; color: #f57f17; }
+      .cf-option.selected-08 { background: #ffe0b2; border-color: #ffa726; color: #e65100; }
+      .cf-option.selected-10 { background: #fce4ec; border-color: #ef5350; color: #b71c1c; }
+
+      /* STICKY SUBMIT BAR */
+      .submit-bar {
+        position: sticky;
+        bottom: 16px;
+        background: white;
+        border-radius: 16px;
+        padding: 18px 28px;
+        box-shadow: 0 -4px 30px rgba(0,0,0,.12);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 100;
+        border: 1px solid #f0f0f0;
+      }
+      .tombol-diagnosa {
+        background: linear-gradient(135deg, #3949ab, #1a237e);
+        color: white;
+        border: none;
+        padding: 14px 36px;
+        border-radius: 30px;
+        font-size: 1em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .3s;
+        box-shadow: 0 4px 15px rgba(57,73,171,.4);
+        letter-spacing: .5px;
+      }
+      .tombol-diagnosa:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(57,73,171,.5); }
+
+      .flash-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px;}
+      .flash-msg{padding:12px 20px;border-radius:10px;font-size:.9em;font-weight:600;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.15);animation:slideIn .3s ease;}
+      .flash-msg.warning{background:#f39c12}.flash-msg.danger{background:#e74c3c}
+      @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+      @media (max-width: 520px) {
+        .gejala-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash-msg {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <nav class="user-nav" style="background:rgba(255,255,255,.97);box-shadow:0 2px 12px rgba(0,0,0,.08);position:fixed;">
+      <div class="user-logo">
+        <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="Logo TOOTH" style="width:130px;" />
+      </div>
+      <div class="menu">
+        <ul>
+          <li><a href="/user" style="color:#333;text-shadow:none">← Beranda</a></li>
+          <li><a href="/logout" class="tombol-logout">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="konsultasi-wrapper">
+
+      <!-- HERO -->
+      <div class="konsultasi-hero">
+        <h1>🦷 Form Konsultasi Gejala</h1>
+        <p>Pilih gejala yang Anda rasakan dan tentukan tingkat keyakinan Anda.<br />
+           Gejala yang tidak dirasakan biarkan pada pilihan <b>"Tidak"</b>.</p>
+        <div class="skala-box">
+          <span class="skala-item">⬜ Tidak (0.0)</span>
+          <span class="skala-item">🔵 Tidak Tahu (0.2)</span>
+          <span class="skala-item">🟢 Kurang Yakin (0.4)</span>
+          <span class="skala-item">🟡 Cukup Yakin (0.6)</span>
+          <span class="skala-item">🟠 Yakin (0.8)</span>
+          <span class="skala-item">🔴 Sangat Yakin (1.0)</span>
+        </div>
+      </div>
+
+      <!-- SEARCH + COUNTER -->
+      <div class="search-bar-wrap">
+        <input type="text" id="searchGejala" class="search-input"
+               placeholder="🔍 Cari gejala... (contoh: gigi, nyeri, gusi)"
+               oninput="filterGejala(this.value)" />
+        <div class="progress-info">
+          Dipilih: <span id="gejalaDipilih">0</span> gejala
+          &nbsp;|&nbsp; Ditampilkan: <span id="gejalaTampil">{{ gejala_list | length }}</span> dari {{ gejala_list | length }}
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <form method="POST" action="/diagnosa" id="formKonsultasi">
+        <div class="gejala-grid" id="gejalGrid">
+          {% for g in gejala_list %}
+          <div class="gejala-card" id="card_{{ g.kode_gejala }}"
+               data-nama="{{ g.nama_gejala | lower }}">
+            <div class="gejala-top">
+              <span class="badge-kode-gejala">{{ g.kode_gejala }}</span>
+              <span class="nama-gejala">{{ g.nama_gejala }}</span>
+            </div>
+            {% if g.keterangan %}
+            <div class="ket-gejala">{{ g.keterangan }}</div>
+            {% endif %}
+            <div class="cf-options">
+              {% set opts = [('0.0','Tidak','selected-0'),('0.2','Tidak Tahu','selected-02'),('0.4','Kurang Yakin','selected-04'),('0.6','Cukup Yakin','selected-06'),('0.8','Yakin','selected-08'),('1.0','Sangat Yakin','selected-10')] %}
+              {% for val, label, cls in opts %}
+              <label class="cf-option {% if val == '0.0' %}{{ cls }}{% endif %}"
+                     data-cls="{{ cls }}" data-gejala="{{ g.kode_gejala }}">
+                <input type="radio" name="{{ g.kode_gejala }}" value="{{ val }}"
+                       {% if val == '0.0' %}checked{% endif %}
+                       onchange="pilihanBerubah(this)" />
+                {{ label }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- STICKY SUBMIT -->
+        <div class="submit-bar">
+          <div class="progress-info">
+            <span id="gejalaDipilih2">0</span> gejala dipilih — biarkan yang lain pada "Tidak"
+          </div>
+          <button type="submit" class="tombol-diagnosa" id="btnDiagnosa">
+            🔍 DIAGNOSA SEKARANG
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      // ── Update selected style ──────────────────────────────
+      function pilihanBerubah(radio) {
+        const kode = radio.name;
+        // Reset semua option pada gejala ini
+        document.querySelectorAll(`[data-gejala="${kode}"]`).forEach(lbl => {
+          lbl.classList.remove('selected-0','selected-02','selected-04','selected-06','selected-08','selected-10');
+        });
+        // Tambahkan class ke option yang dipilih
+        const label = radio.closest('.cf-option');
+        label.classList.add(label.dataset.cls);
+        // Update card style
+        const card = document.getElementById('card_' + kode);
+        card.classList.toggle('aktif', parseFloat(radio.value) > 0);
+        updateCounter();
+      }
+
+      // ── Counter ────────────────────────────────────────────
+      function updateCounter() {
+        let c = 0;
+        document.querySelectorAll('input[type="radio"]:checked').forEach(r => {
+          if (parseFloat(r.value) > 0) c++;
+        });
+        document.getElementById('gejalaDipilih').textContent  = c;
+        document.getElementById('gejalaDipilih2').textContent = c;
+      }
+
+      // ── Search / Filter ────────────────────────────────────
+      function filterGejala(q) {
+        const kata = q.toLowerCase().trim();
+        let tampil = 0;
+        document.querySelectorAll('.gejala-card').forEach(card => {
+          const match = !kata || card.dataset.nama.includes(kata)
+                               || card.id.toLowerCase().includes(kata);
+          card.classList.toggle('tersembunyi', !match);
+          if (match) tampil++;
+        });
+        document.getElementById('gejalaTampil').textContent = tampil;
+      }
+
+      // ── Submit guard ───────────────────────────────────────
+      document.getElementById('formKonsultasi').addEventListener('submit', function(e) {
+        let c = 0;
+        document.querySelectorAll('input[type="radio"]:checked').forEach(r => {
+          if (parseFloat(r.value) > 0) c++;
+        });
+        if (c === 0) {
+          e.preventDefault();
+          alert('⚠️ Pilih minimal 1 gejala sebelum melakukan diagnosa.');
+        }
+      });
+
+      // Flash auto-dismiss
+      setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(el => {
+          el.style.transition = 'opacity .5s'; el.style.opacity = '0';
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+    </script>
+  </body>
+</html>

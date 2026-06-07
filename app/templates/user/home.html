@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOOTH — Beranda Pasien</title>
+    <meta name="description" content="Selamat datang di TOOTH. Deteksi dini penyakit gigi dan mulut menggunakan sistem pakar berbasis Certainty Factor." />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}" />
+    <style>
+      /* ── SMOOTH SCROLL GLOBAL ─────────────────────── */
+      html { scroll-behavior: smooth; }
+
+      /* ── FLASH ──────────────────────────────────────  */
+      .flash-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:380px;}
+      .flash-msg{padding:12px 20px;border-radius:10px;font-size:.88em;font-weight:600;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.15);animation:slideIn .3s ease;}
+      .flash-msg.success{background:#27ae60}.flash-msg.danger{background:#e74c3c}.flash-msg.warning{background:#f39c12}.flash-msg.info{background:#2980b9}
+      @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+      /* ── FADE-IN SAAT SCROLL ────────────────────────── */
+      .fade-section {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 0.75s ease, transform 0.75s ease;
+      }
+      .fade-section.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      /* Animasi stagger untuk card anak */
+      .fade-section .info-card,
+      .fade-section .penyakit-card {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+      }
+      .fade-section.visible .info-card,
+      .fade-section.visible .penyakit-card {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .fade-section.visible .info-card:nth-child(1),
+      .fade-section.visible .penyakit-card:nth-child(1) { transition-delay: 0.05s; }
+      .fade-section.visible .info-card:nth-child(2),
+      .fade-section.visible .penyakit-card:nth-child(2) { transition-delay: 0.15s; }
+      .fade-section.visible .info-card:nth-child(3),
+      .fade-section.visible .penyakit-card:nth-child(3) { transition-delay: 0.25s; }
+      .fade-section.visible .penyakit-card:nth-child(4) { transition-delay: 0.30s; }
+      .fade-section.visible .penyakit-card:nth-child(5) { transition-delay: 0.35s; }
+      .fade-section.visible .penyakit-card:nth-child(6) { transition-delay: 0.40s; }
+
+      /* ── FADE HEADER SECTION ──────────────────────── */
+      .fade-header {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+      }
+      .fade-header.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ── STICKY NAVBAR ─────────────────────────── */
+      .user-nav {
+        position: fixed !important;
+        top: 0;
+        width: 100%;
+        z-index: 100;
+        transition: background .3s ease, box-shadow .3s ease;
+        background: transparent;
+      }
+      .user-nav.scrolled {
+        background: rgba(255,255,255,.97) !important;
+        box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      }
+      .user-nav.scrolled .menu ul li a {
+        color: #333;
+        text-shadow: none;
+      }
+      .user-nav.scrolled .menu ul li a:hover { color: #c86b85; }
+      /* Offset hero agar tidak tertutup navbar */
+      header#home { padding-top: 0; }
+      .nama-user-badge{background:rgba(255,255,255,.15);padding:5px 14px;border-radius:20px;font-size:.88em;font-weight:600;border:1px solid rgba(255,255,255,.3);}
+      .user-nav.scrolled .nama-user-badge{background:#fcebf0;border-color:#f9dbe4;color:#c86b85;}
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash-msg {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- NAVBAR -->
+    <nav class="user-nav">
+      <div class="user-logo">
+        <img src="{{ url_for('static', filename='asset/gigi.png') }}" alt="Logo TOOTH" />
+      </div>
+      <div class="menu">
+        <ul>
+          <li><a href="#home">Beranda</a></li>
+          <li><a href="#info">Informasi</a></li>
+          <li><a href="#penyakit">Daftar Penyakit</a></li>
+          <li><a href="/riwayat">Riwayat Saya</a></li>
+          <li><span class="nama-user-badge">👤 {{ session.nama }}</span></li>
+          <li><a href="/logout" class="tombol-logout">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="layar-penuh">
+      <header id="home">
+        <div class="overlay"></div>
+        <video autoplay muted loop class="video-bg">
+          <source src="{{ url_for('static', filename='asset/Video.mp4') }}" type="video/mp4" />
+        </video>
+        <div class="intro">
+          <h1>Selamat Datang di TOOTH</h1>
+          <p>Tracker Of Oral and Teeth Health</p>
+          <p>Deteksi Dini Kesehatan Gigi dan Mulut Anda.</p>
+          <a href="/konsultasi" class="tombol-konsultasi">MULAI KONSULTASI SEKARANG</a>
+        </div>
+      </header>
+
+      <!-- INFO SECTION -->
+      <section id="info" class="info-section fade-section">
+        <div class="info-header fade-header">
+          <h2>ABOUT TOOTH</h2>
+          <p>Pahami bagaimana sistem kami bekerja untuk kesehatan gigi dan mulut Anda 👌</p>
+        </div>
+        <div class="info-container">
+          <div class="info-card">
+            <div class="icon-bulat">🧠</div>
+            <h3>Apa itu Sistem Pakar?</h3>
+            <p>Sistem Pakar <i>(Expert System)</i> pada TOOTH adalah program kecerdasan buatan
+               yang dirancang untuk meniru kemampuan analisis seorang dokter gigi.</p>
+            <p>Dengan metode <b>Certainty Factor (CF)</b>, sistem mengukur tingkat keyakinan
+               diagnosis berdasarkan gejala yang Anda pilih.</p>
+          </div>
+          <div class="info-card">
+            <div class="icon-bulat">📖</div>
+            <h3>Petunjuk Penggunaan</h3>
+            <ul class="step-list">
+              <li>
+                <span class="step-angka">1</span>
+                <div><strong>Mulai Konsultasi</strong><br />Klik tombol "Mulai Konsultasi" di beranda.</div>
+              </li>
+              <li>
+                <span class="step-angka">2</span>
+                <div><strong>Pilih Gejala &amp; Tingkat Keyakinan</strong><br />
+                     Pilih gejala dan tentukan seberapa yakin Anda (Tidak Tahu / Kurang Yakin / dst.).</div>
+              </li>
+              <li>
+                <span class="step-angka">3</span>
+                <div><strong>Terima Hasil Diagnosis</strong><br />
+                     Sistem memproses jawaban dan menampilkan diagnosis beserta perhitungan CF secara transparan.</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- DAFTAR PENYAKIT -->
+      <section id="penyakit" class="penyakit-section fade-section">
+        <div class="info-header fade-header">
+          <h2>Daftar Penyakit yang Dideteksi</h2>
+          <p>Sistem ini mampu mendeteksi 6 penyakit gigi dan mulut berikut.</p>
+        </div>
+        <div class="penyakit-grid">
+          {% set icons = ['asset/karies.jpg','asset/kalkulus.jpg','asset/gingivitis.jpg','asset/gigi_warna.jpg','asset/ulkus.jpg','asset/ompong.jpg'] %}
+          {% for p in penyakit_list %}
+          <div class="penyakit-card">
+            <img src="{{ url_for('static', filename=icons[loop.index0]) }}" alt="{{ p.nama_penyakit }}"
+                 class="gambar-penyakit"
+                 onerror="this.src='{{ url_for('static', filename='asset/gigi.png') }}'; this.style.objectFit='contain'; this.style.padding='20px';">
+            <div class="teks-penyakit">
+              <h3>{{ p.nama_penyakit | upper }}</h3>
+              <p>{{ p.deskripsi[:120] }}...</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // ── Sticky navbar ──────────────────────────────────
+      const nav = document.querySelector('.user-nav');
+      window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 60);
+      }, { passive: true });
+
+      // Auto-dismiss flash messages
+      setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(el => {
+          el.style.transition = 'opacity .5s'; el.style.opacity = '0';
+          setTimeout(() => el.remove(), 500);
+        });
+      }, 4000);
+
+      // ── IntersectionObserver — tidak macet saat scroll cepat ──
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('.fade-section, .fade-header').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight) {
+          el.classList.add('visible'); // Langsung visible jika sudah di layar
+        } else {
+          observer.observe(el);
+        }
+      });
+
+      // ── Active nav link saat scroll ────────────────────
+      const sections = document.querySelectorAll('header#home, section#info, section#penyakit');
+      const navLinks  = document.querySelectorAll('.menu ul li a[href^="#"]');
+      window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+        navLinks.forEach(a => {
+          a.style.color = a.getAttribute('href') === '#' + current ? '#c86b85' : '';
+        });
+      }, { passive: true });
+    </script>
+  </body>
+</html>
